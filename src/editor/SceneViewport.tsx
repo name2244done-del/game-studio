@@ -193,9 +193,9 @@ function CameraController({
 }) {
   const camera = useThree((state) => state.camera);
   const scene = useThree((state) => state.scene);
-  const controls = useThree((state) => state.controls) as
-    | { target: Vector3; update: () => void }
-    | undefined;
+  const controls = useThree((state) => state.controls) as unknown as
+  | { target: Vector3; update: () => void }
+  | undefined;
 
   useEffect(() => {
     if (!command || !controls) return;

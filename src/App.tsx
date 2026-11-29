@@ -221,10 +221,11 @@ function App() {
             <button onClick={() => addObject("cylinder")}>+ Cylinder</button>
           </section>
 
-          <SceneViewport
+                    <SceneViewport
             objects={objects}
             selectedObjectId={selectedObjectId}
             onSelectObject={setSelectedObjectId}
+            onTransformChange={handleViewportTransform}
           />
 
           <section className="bottom-panel">

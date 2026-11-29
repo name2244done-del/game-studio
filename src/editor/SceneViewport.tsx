@@ -1,5 +1,5 @@
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Grid, OrbitControls, TransformControls } from "@react-three/drei";
 import type { Mesh } from "three";
@@ -17,6 +17,8 @@ interface SceneViewportProps {
   selectedObjectId?: string | null;
   onSelectObject?: (id: string) => void;
   onTransformChange?: (id: string, transform: ObjectTransform) => void;
+    transformMode?: TransformMode;
+  onTransformModeChange?: (mode: TransformMode) => void;
 }
 
 const defaultObjects: SceneObject[] = [

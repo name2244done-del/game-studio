@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SceneViewport from "./editor/SceneViewport";
 import type { SceneObject, SceneObjectType, Vector3Tuple } from "./editor/types";
 
@@ -16,7 +16,7 @@ const initialObjects: SceneObject[] = [
 ];
 
 type TransformField = "position" | "rotation" | "scale";
-
+type TransformMode = "translate" | "rotate" | "scale";
 function App() {
   const [activeTab, setActiveTab] = useState("World");
   const [objects, setObjects] = useState<SceneObject[]>(initialObjects);
@@ -153,7 +153,52 @@ function App() {
       setSelectedObjectId(next.length ? next[next.length - 1].id : null);
     }
   };
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
 
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      const modifier = event.ctrlKey || event.metaKey;
+
+      if (modifier && key === "z") {
+        event.preventDefault();
+        undo();
+        return;
+      }
+
+      if (modifier && key === "y") {
+        event.preventDefault();
+        redo();
+        return;
+      }
+
+      if (modifier) return;
+
+      if (key === "w") {
+        setTransformMode("translate");
+      } else if (key === "e") {
+        setTransformMode("rotate");
+      } else if (key === "r") {
+        setTransformMode("scale");
+      } else if (key === "delete") {
+        deleteObject();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [undo, redo, deleteObject]);
   const renderTransform = (field: TransformField, label: string) => (
     <div className="transform-section">
       <h4>{label}</h4>

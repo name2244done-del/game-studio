@@ -1,4 +1,3 @@
-
 import { useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Grid, OrbitControls, TransformControls } from "@react-three/drei";
@@ -17,7 +16,7 @@ interface SceneViewportProps {
   selectedObjectId?: string | null;
   onSelectObject?: (id: string) => void;
   onTransformChange?: (id: string, transform: ObjectTransform) => void;
-    transformMode?: TransformMode;
+  transformMode?: TransformMode;
   onTransformModeChange?: (mode: TransformMode) => void;
 }
 
@@ -155,11 +154,10 @@ export default function SceneViewport({
   objects = defaultObjects,
   selectedObjectId = null,
   onSelectObject,
-  onTransformChange
+  onTransformChange,
+  transformMode = "translate",
+  onTransformModeChange
 }: SceneViewportProps) {
-  const [transformMode, setTransformMode] =
-    useState<TransformMode>("translate");
-
   return (
     <div className="scene-viewport">
       <div className="gizmo-toolbar">
@@ -167,23 +165,23 @@ export default function SceneViewport({
 
         <button
           className={transformMode === "translate" ? "active" : ""}
-          onClick={() => setTransformMode("translate")}
+          onClick={() => onTransformModeChange?.("translate")}
         >
-          Move
+          Move (W)
         </button>
 
         <button
           className={transformMode === "rotate" ? "active" : ""}
-          onClick={() => setTransformMode("rotate")}
+          onClick={() => onTransformModeChange?.("rotate")}
         >
-          Rotate
+          Rotate (E)
         </button>
 
         <button
           className={transformMode === "scale" ? "active" : ""}
-          onClick={() => setTransformMode("scale")}
+          onClick={() => onTransformModeChange?.("scale")}
         >
-          Scale
+          Scale (R)
         </button>
       </div>
 

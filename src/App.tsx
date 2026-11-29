@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import SceneViewport from "./editor/SceneViewport";
-import type { SceneObject, SceneObjectType } from "./editor/types";
+import type { SceneObject, SceneObjectType, Vector3Tuple } from "./editor/types";
 
 const initialObjects: SceneObject[] = [
   {
@@ -15,25 +15,30 @@ const initialObjects: SceneObject[] = [
   }
 ];
 
+type TransformField = "position" | "rotation" | "scale";
+
 function App() {
   const [activeTab, setActiveTab] = useState("World");
   const [objects, setObjects] = useState<SceneObject[]>(initialObjects);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>("cube-1");
+  const [past, setPast] = useState<SceneObject[][]>([]);
+  const [future, setFuture] = useState<SceneObject[][]>([]);
 
   const tabs = [
-    "World",
-    "Terrain",
-    "Assets",
-    "Characters",
-    "Vehicles",
-    "Logic",
-    "UI"
+    "World", "Terrain", "Assets", "Characters",
+    "Vehicles", "Logic", "UI"
   ];
+
+  const commitObjects = (next: SceneObject[]) => {
+    setPast((previous) => [...previous, objects].slice(-50));
+    setFuture([]);
+    setObjects(next);
+  };
 
   const addObject = (type: SceneObjectType) => {
     const count = objects.filter((object) => object.type === type).length + 1;
     const name = `${type.charAt(0).toUpperCase()}${type.slice(1)} ${count}`;
-    const id = `${type}-${Date.now()}`;
+    const id = `${type}-${Date.now()}-${objects.length}`;
 
     const newObject: SceneObject = {
       id,
@@ -46,12 +51,119 @@ function App() {
         type === "sphere" ? "#36c99a" : "#f0a43c"
     };
 
-    setObjects((previous) => [...previous, newObject]);
+    commitObjects([...objects, newObject]);
     setSelectedObjectId(id);
   };
 
   const selectedObject = objects.find(
     (object) => object.id === selectedObjectId
+  );
+
+  const updateSelected = (changes: Partial<SceneObject>) => {
+    if (!selectedObject) return;
+
+    commitObjects(
+      objects.map((object) =>
+        object.id === selectedObject.id
+          ? { ...object, ...changes }
+          : object
+      )
+    );
+  };
+
+  const updateTransform = (
+    field: TransformField,
+    axis: number,
+    value: number
+  ) => {
+    if (!selectedObject) return;
+
+    const vector = [...selectedObject[field]] as Vector3Tuple;
+    vector[axis] = value;
+
+    updateSelected({ [field]: vector });
+  };
+
+  const renameObject = (name: string) => {
+    updateSelected({ name });
+  };
+
+  const duplicateObject = () => {
+    if (!selectedObject) return;
+
+    const copy: SceneObject = {
+      ...selectedObject,
+      id: `${selectedObject.type}-${Date.now()}-${objects.length}`,
+      name: `${selectedObject.name} Copy`,
+      position: [
+        selectedObject.position[0] + 1.5,
+        selectedObject.position[1],
+        selectedObject.position[2]
+      ],
+      rotation: [...selectedObject.rotation],
+      scale: [...selectedObject.scale]
+    };
+
+    commitObjects([...objects, copy]);
+    setSelectedObjectId(copy.id);
+  };
+
+  const deleteObject = () => {
+    if (!selectedObject) return;
+
+    const next = objects.filter(
+      (object) => object.id !== selectedObject.id
+    );
+
+    commitObjects(next);
+    setSelectedObjectId(next.length ? next[next.length - 1].id : null);
+  };
+
+  const undo = () => {
+    if (!past.length) return;
+
+    const previous = past[past.length - 1];
+    setPast(past.slice(0, -1));
+    setFuture((current) => [...current, objects]);
+    setObjects(previous);
+
+    if (selectedObjectId && !previous.some((item) => item.id === selectedObjectId)) {
+      setSelectedObjectId(previous.length ? previous[previous.length - 1].id : null);
+    }
+  };
+
+  const redo = () => {
+    if (!future.length) return;
+
+    const next = future[future.length - 1];
+    setFuture(future.slice(0, -1));
+    setPast((current) => [...current, objects]);
+    setObjects(next);
+
+    if (selectedObjectId && !next.some((item) => item.id === selectedObjectId)) {
+      setSelectedObjectId(next.length ? next[next.length - 1].id : null);
+    }
+  };
+
+  const renderTransform = (field: TransformField, label: string) => (
+    <div className="transform-section">
+      <h4>{label}</h4>
+      <div className="transform-inputs">
+        {(["X", "Y", "Z"] as const).map((axis, index) => (
+          <label key={axis} className="transform-axis">
+            <span>{axis}</span>
+            <input
+              type="number"
+              step="0.1"
+              value={selectedObject?.[field][index] ?? 0}
+              onChange={(event) =>
+                updateTransform(field, index, Number(event.target.value))
+              }
+            />
+          </label>
+        ))}
+      </div>
+    </div>
   );
 
   return (
@@ -63,6 +175,8 @@ function App() {
         </div>
 
         <div className="topbar-actions">
+          <button onClick={undo} disabled={!past.length}>Undo</button>
+          <button onClick={redo} disabled={!future.length}>Redo</button>
           <span className="project-name">Untitled Project</span>
           <button className="save-button">Save Project</button>
         </div>
@@ -71,13 +185,10 @@ function App() {
       <div className="workspace">
         <aside className="sidebar">
           <h3>EDITOR</h3>
-
           {tabs.map((tab) => (
             <button
               key={tab}
-              className={`sidebar-item ${
-                activeTab === tab ? "active" : ""
-              }`}
+              className={`sidebar-item ${activeTab === tab ? "active" : ""}`}
               onClick={() => setActiveTab(tab)}
             >
               {tab}
@@ -91,24 +202,14 @@ function App() {
               <h1>{activeTab} Editor</h1>
               <p>Build your world. Create your game.</p>
             </div>
-
             <span className="status">Development Mode</span>
           </div>
 
           <section className="object-toolbar">
             <span className="toolbar-label">ADD OBJECT</span>
-
-            <button onClick={() => addObject("cube")}>
-              + Cube
-            </button>
-
-            <button onClick={() => addObject("sphere")}>
-              + Sphere
-            </button>
-
-            <button onClick={() => addObject("cylinder")}>
-              + Cylinder
-            </button>
+            <button onClick={() => addObject("cube")}>+ Cube</button>
+            <button onClick={() => addObject("sphere")}>+ Sphere</button>
+            <button onClick={() => addObject("cylinder")}>+ Cylinder</button>
           </section>
 
           <SceneViewport
@@ -144,20 +245,27 @@ function App() {
 
               {selectedObject ? (
                 <>
-                  <p><strong>Name:</strong> {selectedObject.name}</p>
+                  <label className="inspector-name">
+                    Object Name
+                    <input
+                      type="text"
+                      value={selectedObject.name}
+                      onChange={(event) => renameObject(event.target.value)}
+                    />
+                  </label>
+
                   <p><strong>Type:</strong> {selectedObject.type}</p>
-                  <p>
-                    <strong>Position:</strong>{" "}
-                    {selectedObject.position.join(", ")}
-                  </p>
-                  <p>
-                    <strong>Rotation:</strong>{" "}
-                    {selectedObject.rotation.join(", ")}
-                  </p>
-                  <p>
-                    <strong>Scale:</strong>{" "}
-                    {selectedObject.scale.join(", ")}
-                  </p>
+
+                  {renderTransform("position", "Position")}
+                  {renderTransform("rotation", "Rotation (Radians)")}
+                  {renderTransform("scale", "Scale")}
+
+                  <div className="object-actions">
+                    <button onClick={duplicateObject}>Duplicate</button>
+                    <button className="delete-object" onClick={deleteObject}>
+                      Delete
+                    </button>
+                  </div>
                 </>
               ) : (
                 <p>Select an object to inspect its properties.</p>

@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import SceneViewport from "./editor/SceneViewport";
 import type { SceneObject, SceneObjectType, Vector3Tuple } from "./editor/types";
 
@@ -17,12 +16,15 @@ const initialObjects: SceneObject[] = [
 
 type TransformField = "position" | "rotation" | "scale";
 type TransformMode = "translate" | "rotate" | "scale";
+
 function App() {
   const [activeTab, setActiveTab] = useState("World");
   const [objects, setObjects] = useState<SceneObject[]>(initialObjects);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>("cube-1");
   const [past, setPast] = useState<SceneObject[][]>([]);
   const [future, setFuture] = useState<SceneObject[][]>([]);
+  const [transformMode, setTransformMode] =
+    useState<TransformMode>("translate");
 
   const tabs = [
     "World", "Terrain", "Assets", "Characters",
@@ -83,6 +85,7 @@ function App() {
 
     updateSelected({ [field]: vector });
   };
+
   const handleViewportTransform = (
     id: string,
     transform: Pick<SceneObject, "position" | "rotation" | "scale">
@@ -93,6 +96,7 @@ function App() {
 
     commitObjects(next);
   };
+
   const renameObject = (name: string) => {
     updateSelected({ name });
   };
@@ -117,7 +121,7 @@ function App() {
     setSelectedObjectId(copy.id);
   };
 
-  const deleteObject = () => {
+  const deleteObject = useCallback(() => {
     if (!selectedObject) return;
 
     const next = objects.filter(
@@ -126,33 +130,42 @@ function App() {
 
     commitObjects(next);
     setSelectedObjectId(next.length ? next[next.length - 1].id : null);
-  };
+  }, [selectedObject, objects]);
 
-  const undo = () => {
+  const undo = useCallback(() => {
     if (!past.length) return;
 
     const previous = past[past.length - 1];
+
     setPast(past.slice(0, -1));
     setFuture((current) => [...current, objects]);
     setObjects(previous);
 
-    if (selectedObjectId && !previous.some((item) => item.id === selectedObjectId)) {
+    if (
+      selectedObjectId &&
+      !previous.some((item) => item.id === selectedObjectId)
+    ) {
       setSelectedObjectId(previous.length ? previous[previous.length - 1].id : null);
     }
-  };
+  }, [past, objects, selectedObjectId]);
 
-  const redo = () => {
+  const redo = useCallback(() => {
     if (!future.length) return;
 
     const next = future[future.length - 1];
+
     setFuture(future.slice(0, -1));
     setPast((current) => [...current, objects]);
     setObjects(next);
 
-    if (selectedObjectId && !next.some((item) => item.id === selectedObjectId)) {
+    if (
+      selectedObjectId &&
+      !next.some((item) => item.id === selectedObjectId)
+    ) {
       setSelectedObjectId(next.length ? next[next.length - 1].id : null);
     }
-  };
+  }, [future, objects, selectedObjectId]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target;
@@ -189,6 +202,7 @@ function App() {
       } else if (key === "r") {
         setTransformMode("scale");
       } else if (key === "delete") {
+        event.preventDefault();
         deleteObject();
       }
     };
@@ -199,6 +213,7 @@ function App() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [undo, redo, deleteObject]);
+
   const renderTransform = (field: TransformField, label: string) => (
     <div className="transform-section">
       <h4>{label}</h4>
@@ -266,11 +281,13 @@ function App() {
             <button onClick={() => addObject("cylinder")}>+ Cylinder</button>
           </section>
 
-                    <SceneViewport
+          <SceneViewport
             objects={objects}
             selectedObjectId={selectedObjectId}
             onSelectObject={setSelectedObjectId}
             onTransformChange={handleViewportTransform}
+            transformMode={transformMode}
+            onTransformModeChange={setTransformMode}
           />
 
           <section className="bottom-panel">

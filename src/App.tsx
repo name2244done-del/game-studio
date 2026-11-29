@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import SceneViewport from "./editor/SceneViewport";
 
 function App() {
   const [activeTab, setActiveTab] = useState("World");
@@ -55,21 +56,13 @@ function App() {
             <span className="status">Development Mode</span>
           </div>
 
-          <section className="viewport">
-            <div className="viewport-content">
-              <div className="viewport-icon">◇</div>
-              <h2>3D Viewport</h2>
-              <p>Your game world will appear here.</p>
-              <span>3D Engine — Initializing Soon</span>
-            </div>
-
-            <div className="viewport-label">PERSPECTIVE</div>
-          </section>
+          <SceneViewport />
 
           <section className="bottom-panel">
             <div>
               <h3>Scene Hierarchy</h3>
-              <p>No objects in the scene yet.</p>
+              <p>Scene</p>
+              <p>└ Cube</p>
             </div>
 
             <div>

@@ -1,12 +1,22 @@
 
+import { useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Grid, OrbitControls } from "@react-three/drei";
-import type { SceneObject } from "./types";
+import { Grid, OrbitControls, TransformControls } from "@react-three/drei";
+import type { Mesh } from "three";
+import type { SceneObject, Vector3Tuple } from "./types";
+
+type TransformMode = "translate" | "rotate" | "scale";
+
+type ObjectTransform = Pick<
+  SceneObject,
+  "position" | "rotation" | "scale"
+>;
 
 interface SceneViewportProps {
   objects?: SceneObject[];
   selectedObjectId?: string | null;
   onSelectObject?: (id: string) => void;
+  onTransformChange?: (id: string, transform: ObjectTransform) => void;
 }
 
 const defaultObjects: SceneObject[] = [
@@ -24,14 +34,21 @@ const defaultObjects: SceneObject[] = [
 function SceneObjectMesh({
   object,
   selected,
-  onSelect
+  onSelect,
+  transformMode,
+  onTransformChange
 }: {
   object: SceneObject;
   selected: boolean;
   onSelect?: (id: string) => void;
+  transformMode: TransformMode;
+  onTransformChange?: (id: string, transform: ObjectTransform) => void;
 }) {
-  return (
+  const meshRef = useRef<Mesh>(null);
+
+  const mesh = (
     <mesh
+      ref={meshRef}
       position={object.position}
       rotation={object.rotation}
       scale={object.scale}
@@ -61,14 +78,41 @@ function SceneObjectMesh({
       />
     </mesh>
   );
+
+  if (!selected) return mesh;
+
+  return (
+    <TransformControls
+      mode={transformMode}
+      onMouseUp={() => {
+        const current = meshRef.current;
+        if (!current) return;
+
+        onTransformChange?.(object.id, {
+          position: current.position.toArray() as Vector3Tuple,
+          rotation: current.rotation.toArray().slice(0, 3) as Vector3Tuple,
+          scale: current.scale.toArray() as Vector3Tuple
+        });
+      }}
+    >
+      {mesh}
+    </TransformControls>
+  );
 }
 
 function SceneObjects({
   objects,
   selectedObjectId,
-  onSelectObject
-}: Required<Pick<SceneViewportProps, "objects">> &
-  Pick<SceneViewportProps, "selectedObjectId" | "onSelectObject">) {
+  onSelectObject,
+  transformMode,
+  onTransformChange
+}: {
+  objects: SceneObject[];
+  selectedObjectId: string | null;
+  onSelectObject?: (id: string) => void;
+  transformMode: TransformMode;
+  onTransformChange?: (id: string, transform: ObjectTransform) => void;
+}) {
   return (
     <>
       <ambientLight intensity={0.7} />
@@ -85,6 +129,8 @@ function SceneObjects({
           object={object}
           selected={selectedObjectId === object.id}
           onSelect={onSelectObject}
+          transformMode={transformMode}
+          onTransformChange={onTransformChange}
         />
       ))}
 
@@ -106,10 +152,39 @@ function SceneObjects({
 export default function SceneViewport({
   objects = defaultObjects,
   selectedObjectId = null,
-  onSelectObject
+  onSelectObject,
+  onTransformChange
 }: SceneViewportProps) {
+  const [transformMode, setTransformMode] =
+    useState<TransformMode>("translate");
+
   return (
     <div className="scene-viewport">
+      <div className="gizmo-toolbar">
+        <span>TRANSFORM</span>
+
+        <button
+          className={transformMode === "translate" ? "active" : ""}
+          onClick={() => setTransformMode("translate")}
+        >
+          Move
+        </button>
+
+        <button
+          className={transformMode === "rotate" ? "active" : ""}
+          onClick={() => setTransformMode("rotate")}
+        >
+          Rotate
+        </button>
+
+        <button
+          className={transformMode === "scale" ? "active" : ""}
+          onClick={() => setTransformMode("scale")}
+        >
+          Scale
+        </button>
+      </div>
+
       <Canvas
         shadows
         camera={{
@@ -130,6 +205,8 @@ export default function SceneViewport({
           objects={objects}
           selectedObjectId={selectedObjectId}
           onSelectObject={onSelectObject}
+          transformMode={transformMode}
+          onTransformChange={onTransformChange}
         />
 
         <OrbitControls

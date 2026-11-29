@@ -422,3 +422,148 @@ button {
   }
 }
 
+/* =================================
+   GAME STUDIO - TRANSFORM INSPECTOR
+================================= */
+
+.inspector-panel {
+  min-width: 0;
+}
+
+.inspector-name {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 15px;
+  color: #aab9ce;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.inspector-name input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #30415c;
+  border-radius: 7px;
+  outline: none;
+  color: #edf4ff;
+  background: #0b1423;
+  font: inherit;
+}
+
+.inspector-name input:focus,
+.transform-axis input:focus {
+  border-color: #4388ff;
+  box-shadow: 0 0 0 2px #4388ff25;
+}
+
+.transform-section {
+  margin-top: 17px;
+}
+
+.transform-section h4 {
+  margin-bottom: 9px;
+  color: #dce8ff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.transform-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.transform-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: #8291a9;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.transform-axis span {
+  padding-left: 2px;
+}
+
+.transform-axis input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 6px;
+  border: 1px solid #30415c;
+  border-radius: 6px;
+  outline: none;
+  color: #e8edf7;
+  background: #0b1423;
+  font-size: 12px;
+}
+
+.object-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.object-actions button,
+.topbar-actions button {
+  padding: 9px 13px;
+  border: 1px solid #34517b;
+  border-radius: 7px;
+  color: #dce8ff;
+  background: #1a2b45;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.object-actions button:hover,
+.topbar-actions button:not(:disabled):hover {
+  background: #284878;
+}
+
+.object-actions .delete-object {
+  border-color: #713b48;
+  color: #ff9ba8;
+  background: #351d29;
+}
+
+.object-actions .delete-object:hover {
+  background: #542635;
+}
+
+.topbar-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (max-width: 650px) {
+  .inspector-panel {
+    padding: 14px !important;
+  }
+
+  .transform-inputs {
+    gap: 6px;
+  }
+
+  .transform-axis input {
+    padding: 10px 5px;
+    font-size: 11px;
+  }
+
+  .object-actions button {
+    flex: 1;
+  }
+
+  .topbar-actions {
+    gap: 5px;
+  }
+
+  .topbar-actions button {
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+}
+

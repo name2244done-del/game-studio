@@ -83,7 +83,16 @@ function App() {
 
     updateSelected({ [field]: vector });
   };
+  const handleViewportTransform = (
+    id: string,
+    transform: Pick<SceneObject, "position" | "rotation" | "scale">
+  ) => {
+    const next = objects.map((object) =>
+      object.id === id ? { ...object, ...transform } : object
+    );
 
+    commitObjects(next);
+  };
   const renameObject = (name: string) => {
     updateSelected({ name });
   };

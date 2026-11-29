@@ -330,3 +330,95 @@ button {
     min-height: 330px;
   }
 }
+
+.object-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #29374d;
+  border-radius: 10px;
+  background: #101827;
+}
+
+.toolbar-label {
+  margin-right: 5px;
+  color: #8291a9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.object-toolbar button {
+  padding: 9px 13px;
+  border: 1px solid #34517b;
+  border-radius: 7px;
+  color: #dce8ff;
+  background: #1a2b45;
+  font-size: 12px;
+}
+
+.object-toolbar button:hover {
+  background: #284878;
+}
+
+.hierarchy-root {
+  color: #a9bad3 !important;
+  font-weight: 700;
+}
+
+.hierarchy-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  text-align: left;
+  color: #aab9ce;
+  background: transparent;
+  font-size: 12px;
+}
+
+.hierarchy-item:hover {
+  background: #1b2940;
+}
+
+.hierarchy-item.selected {
+  color: white;
+  background: #203d70;
+}
+
+.hierarchy-item span {
+  color: #70a4ff;
+}
+
+.inspector-panel p {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.inspector-panel strong {
+  color: #dce8ff;
+}
+
+@media (max-width: 650px) {
+  .object-toolbar {
+    gap: 7px;
+    padding: 9px;
+  }
+
+  .toolbar-label {
+    width: 100%;
+  }
+
+  .object-toolbar button {
+    flex: 1;
+    padding: 10px 6px;
+    font-size: 11px;
+  }
+}
+
